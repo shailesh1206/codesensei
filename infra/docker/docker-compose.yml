@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  # PostgreSQL: Primary Relational Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: codesensei-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-codesensei}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-codesensei_dev}
+      POSTGRES_DB: codesensei_auth
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # MongoDB: Content Database (Courses, Lessons)
+  mongo:
+    image: mongo:6-jammy
+    container_name: codesensei-mongo
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASS:-admin123}
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # Redis: Caching & Session Management
+  redis:
+    image: redis:7-alpine
+    container_name: codesensei-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  # Kong Gateway: API Management (Optional for local dev, but good for structure)
+  kong:
+    image: kong:3.4
+    container_name: codesensei-kong
+    restart: always
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /usr/local/kong/declarative/kong.yml
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_ADMIN_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_LISTEN: 0.0.0.0:8001, 0.0.0.0:8444 ssl
+    ports:
+      - "8000:8000"
+      - "8443:8443"
+      - "127.0.0.1:8001:8001"
+      - "127.0.0.1:8444:8444"
+    volumes:
+      - ./kong.yml:/usr/local/kong/declarative/kong.yml
+
+volumes:
+  postgres_data:
+  mongo_data:
+  redis_data:

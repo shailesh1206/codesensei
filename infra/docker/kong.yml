@@ -1,0 +1,24 @@
+_format_version: "3.0"
+services:
+  - name: auth-service
+    url: http://host.docker.internal:3001
+    routes:
+      - name: auth-routes
+        paths:
+          - /auth
+
+  - name: learning-service
+    url: http://host.docker.internal:3002
+    routes:
+      - name: learning-routes
+        paths:
+          - /learning
+          - /courses
+          - /lessons
+
+  - name: judge-service
+    url: http://host.docker.internal:3003
+    routes:
+      - name: judge-routes
+        paths:
+          - /judge
